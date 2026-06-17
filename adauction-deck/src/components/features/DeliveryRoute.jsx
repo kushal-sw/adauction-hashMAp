@@ -1,11 +1,12 @@
-import { useState, useMemo, useCallback } from "react"
+import { useState, useMemo, useCallback, useEffect } from "react"
 import { cdnGraph as initialGraph } from "../../data/mockData"
 import { dijkstra } from "../../utils/dijkstra"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/login-card-1"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Route as RouteIcon, Play, Zap, Network } from "lucide-react"
+import { Route as RouteIcon, Play, Zap, Network, MapPin, Globe } from "lucide-react"
+import { useToast } from "@/hooks/use-toast"
 import {
   ReactFlow,
   Background,
@@ -18,12 +19,12 @@ import '@xyflow/react/dist/style.css'
 
 // Initial layout for React Flow
 const initialNodes = [
-  { id: 'AdServer', position: { x: 50, y: 150 }, data: { label: 'Ad Server (Start)' }, className: 'bg-surface2 text-textPrimary border-2 border-border font-bold' },
-  { id: 'CDN-Mumbai', position: { x: 250, y: 50 }, data: { label: 'CDN Mumbai' }, className: 'bg-surface text-textPrimary border border-border' },
-  { id: 'CDN-Delhi', position: { x: 250, y: 250 }, data: { label: 'CDN Delhi' }, className: 'bg-surface text-textPrimary border border-border' },
-  { id: 'CDN-Chennai', position: { x: 450, y: 50 }, data: { label: 'CDN Chennai' }, className: 'bg-surface text-textPrimary border border-border' },
-  { id: 'CDN-Hyderabad', position: { x: 450, y: 250 }, data: { label: 'CDN Hyderabad' }, className: 'bg-surface text-textPrimary border border-border' },
-  { id: 'UserBrowser', position: { x: 650, y: 150 }, data: { label: 'User Browser (Target)' }, className: 'bg-surface2 text-textPrimary border-2 border-border font-bold' },
+  { id: 'AdServer', position: { x: 50, y: 150 }, data: { label: 'Ad Server (Start)' }, style: { backgroundColor: '#1e1e2d', color: '#fff', border: '2px solid #818CF8', borderRadius: '8px', padding: '10px', fontWeight: 'bold' } },
+  { id: 'CDN-Mumbai', position: { x: 250, y: 50 }, data: { label: 'CDN Mumbai' }, style: { backgroundColor: '#1A1A26', color: '#fff', border: '1px solid #2A2A3D', borderRadius: '8px', padding: '10px' } },
+  { id: 'CDN-Delhi', position: { x: 250, y: 250 }, data: { label: 'CDN Delhi' }, style: { backgroundColor: '#1A1A26', color: '#fff', border: '1px solid #2A2A3D', borderRadius: '8px', padding: '10px' } },
+  { id: 'CDN-Chennai', position: { x: 450, y: 50 }, data: { label: 'CDN Chennai' }, style: { backgroundColor: '#1A1A26', color: '#fff', border: '1px solid #2A2A3D', borderRadius: '8px', padding: '10px' } },
+  { id: 'CDN-Hyderabad', position: { x: 450, y: 250 }, data: { label: 'CDN Hyderabad' }, style: { backgroundColor: '#1A1A26', color: '#fff', border: '1px solid #2A2A3D', borderRadius: '8px', padding: '10px' } },
+  { id: 'UserBrowser', position: { x: 650, y: 150 }, data: { label: 'User Browser (Target)' }, style: { backgroundColor: '#1e1e2d', color: '#fff', border: '2px solid #818CF8', borderRadius: '8px', padding: '10px', fontWeight: 'bold' } },
 ]
 
 const createEdgesFromGraph = (graph, shortestPathEdges = new Set()) => {
@@ -69,6 +70,118 @@ export default function DeliveryRoute() {
   
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState(createEdgesFromGraph(initialGraph))
+  const { toast } = useToast()
+  
+  const simulateLocation = async (type) => {
+    setPathResult(null)
+    
+    let city = ""
+    let country_code = ""
+    let latencyMultiplier = 1
+
+    if (type === "US") {
+      city = "New York"
+      country_code = "US"
+      latencyMultiplier = 6
+    } else if (type === "EU") {
+      city = "London"
+      country_code = "UK"
+      latencyMultiplier = 3
+    } else if (type === "REAL") {
+      try {
+        const res = await fetch('https://ipwhois.app/json/')
+        const data = await res.json()
+        if (data && data.city) {
+          city = data.city
+          country_code = data.country_code
+          latencyMultiplier = data.country_code !== 'IN' ? 5 : 1
+        } else {
+          throw new Error("Invalid API data")
+        }
+      } catch (err) {
+        console.error(err);
+        toast({ variant: "destructive", title: "Error", description: "Failed to fetch real location. You might be ad-blocked or rate-limited." })
+        return
+      }
+    }
+
+    const isForeign = latencyMultiplier > 1;
+    const newCdnId = `CDN-${country_code}`;
+    const newCdnLabel = `Local CDN (${country_code})`;
+
+    toast({
+      title: isForeign ? "🌐 Local CDN Provisioned" : "🌍 Traffic Simulated",
+      description: isForeign 
+        ? `Target set to ${city}, ${country_code}. Spun up ${newCdnLabel} to bypass slow direct connections.` 
+        : `Target set to ${city}, ${country_code}.`,
+    })
+
+    setNodes(nds => {
+      const baseNodes = initialNodes.map(node => {
+        if (node.id === 'UserBrowser') {
+          return { 
+            ...node, 
+            position: isForeign ? { x: 850, y: 150 } : node.position,
+            data: { label: `User in ${city} (Target)` } 
+          }
+        }
+        return node
+      });
+
+      if (isForeign) {
+        baseNodes.push({
+          id: newCdnId,
+          position: { x: 650, y: 150 },
+          data: { label: newCdnLabel },
+          style: { backgroundColor: '#451a03', color: '#fde047', border: '2px solid #eab308', borderRadius: '8px', padding: '10px', fontWeight: 'bold', boxShadow: '0 0 15px rgba(234, 179, 8, 0.3)' }
+        });
+      }
+      return baseNodes;
+    })
+
+    setGraphData(() => {
+      const newGraph = JSON.parse(JSON.stringify(initialGraph)) // Reset from initial to avoid compounding
+      
+      if (isForeign) {
+        // Severely penalize old direct connections
+        if (newGraph["UserBrowser"]) {
+          newGraph["UserBrowser"] = newGraph["UserBrowser"].map(([n, lat]) => [n, lat * 20])
+        }
+        Object.keys(newGraph).forEach(node => {
+          if (node !== "UserBrowser") {
+              newGraph[node] = newGraph[node].map(([target, lat]) => {
+                if (target === "UserBrowser") return [target, lat * 20]
+                return [target, lat]
+              })
+          }
+        })
+        
+        // Add the new local CDN and its fast edges
+        newGraph[newCdnId] = [
+           ["AdServer", 15], // Backbone to ad server
+           ["UserBrowser", 2] // Edge to user
+        ];
+        newGraph["AdServer"].push([newCdnId, 15]);
+        newGraph["UserBrowser"].push([newCdnId, 2]);
+
+      } else {
+        if (newGraph["UserBrowser"]) {
+          newGraph["UserBrowser"] = newGraph["UserBrowser"].map(([n, lat]) => [n, lat * latencyMultiplier])
+        }
+        Object.keys(newGraph).forEach(node => {
+          if (node !== "UserBrowser") {
+              newGraph[node] = newGraph[node].map(([target, lat]) => {
+                if (target === "UserBrowser") return [target, lat * latencyMultiplier]
+                return [target, lat]
+              })
+          }
+        })
+      }
+
+      setEdges(createEdgesFromGraph(newGraph))
+      return newGraph
+    })
+  }
 
   // Form State
   const [nodeA, setNodeA] = useState("")
@@ -90,12 +203,34 @@ export default function DeliveryRoute() {
       // Highlight Nodes
       setNodes(nds => nds.map(node => {
         if (result.path.includes(node.id)) {
-          return { ...node, className: 'bg-green/10 text-green border-2 border-green shadow-[0_0_15px_rgba(34,197,94,0.3)] font-bold' }
+          return { ...node, style: { ...node.style, backgroundColor: '#14532d', color: '#4ade80', borderColor: '#22c55e', borderWidth: '2px' } }
         }
-        return { ...node, className: 'bg-surface text-textPrimary border border-border' }
+        // Reset others to default
+        const isEndpoint = node.id === 'AdServer' || node.id === 'UserBrowser';
+        return { ...node, style: { backgroundColor: isEndpoint ? '#1e1e2d' : '#1A1A26', color: '#fff', border: isEndpoint ? '2px solid #818CF8' : '1px solid #2A2A3D', borderRadius: '8px', padding: '10px', fontWeight: isEndpoint ? 'bold' : 'normal' } }
       }))
     }
   }
+
+  const onConnect = useCallback((params) => {
+    const latencyStr = prompt(`Enter latency (ms) for the connection between ${params.source} and ${params.target}:`, "5")
+    if (!latencyStr) return
+    const latencyVal = parseInt(latencyStr)
+    if (isNaN(latencyVal)) return
+
+    setGraphData(prev => {
+      const newGraph = JSON.parse(JSON.stringify(prev))
+      if (!newGraph[params.source]) newGraph[params.source] = []
+      if (!newGraph[params.target]) newGraph[params.target] = []
+      
+      // Undirected graph, add both ways
+      newGraph[params.source].push([params.target, latencyVal])
+      newGraph[params.target].push([params.source, latencyVal])
+      
+      setEdges(createEdgesFromGraph(newGraph))
+      return newGraph
+    })
+  }, [setGraphData, setEdges])
 
   const handleReset = () => {
     setPathResult(null)
@@ -158,6 +293,7 @@ export default function DeliveryRoute() {
                 edges={edges}
                 onNodesChange={onNodesChange}
                 onEdgesChange={onEdgesChange}
+                onConnect={onConnect}
                 fitView
                 attributionPosition="bottom-right"
               >
@@ -182,6 +318,30 @@ export default function DeliveryRoute() {
         </div>
 
         <div className="space-y-6 flex flex-col overflow-y-auto pr-2">
+          
+          {/* Live Traffic Simulator Panel */}
+          <Card className="bg-surface border-border shrink-0">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Globe className="w-5 h-5 text-accent" /> Live Traffic Simulator
+              </CardTitle>
+              <CardDescription>Simulate a user connecting from different global locations to see how latency adapts.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                <Button onClick={() => simulateLocation("US")} className="w-full bg-surface2 hover:bg-border text-textPrimary border border-border justify-start">
+                  🌍 Simulate US User (New York)
+                </Button>
+                <Button onClick={() => simulateLocation("EU")} className="w-full bg-surface2 hover:bg-border text-textPrimary border border-border justify-start">
+                  🌍 Simulate EU User (London)
+                </Button>
+                <Button onClick={() => simulateLocation("REAL")} className="w-full bg-accent/20 hover:bg-accent/30 text-accent border border-accent/30 justify-start">
+                  <MapPin className="w-4 h-4 mr-2" /> Detect My Real Location
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
           <Card className="bg-surface border-border shrink-0">
             <CardHeader>
               <CardTitle className="text-lg">Add Network Link</CardTitle>

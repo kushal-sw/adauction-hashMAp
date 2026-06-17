@@ -1,5 +1,5 @@
 import { useAppContext } from "../../context/AppContext"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/login-card-1"
 import { Badge } from "@/components/ui/badge"
 import { MapIcon, History, ListOrdered, Share2, TrendingUp, Gavel, HandCoins, Activity } from "lucide-react"
 

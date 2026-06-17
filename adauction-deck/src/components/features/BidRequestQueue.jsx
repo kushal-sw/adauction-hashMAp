@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect, useMemo } from "react"
 import Queue from "../../utils/queue"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { getNextRandomUser } from "../../utils/apiCache"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/login-card-1"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
-import { ListOrdered, Play, ArrowRight, CheckCircle2, MonitorSmartphone } from "lucide-react"
+import { ListOrdered, Play, ArrowRight, CheckCircle2, MonitorSmartphone, User } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { mockSlots } from "../../data/mockData"
 
@@ -19,19 +20,29 @@ export default function BidRequestQueue() {
   
   const { toast } = useToast()
 
-  const generateRequest = () => {
+  const generateRequest = async () => {
+    let userName = `usr_${Math.floor(Math.random() * 10000)}`
+    let userLocation = ""
+
+    const user = await getNextRandomUser()
+    if (user) {
+      userName = `${user.name.first} ${user.name.last}`
+      userLocation = user.location.country
+    }
+
     return {
       id: `req_${Math.random().toString(36).substr(2, 6)}`,
       site: SITES[Math.floor(Math.random() * SITES.length)],
-      userId: `usr_${Math.floor(Math.random() * 10000)}`,
+      userId: userName,
+      location: userLocation,
       timestamp: Date.now(),
       timeFormatted: new Date().toLocaleTimeString(),
       bidFloor: (Math.random() * 3 + 0.5).toFixed(2)
     }
   }
 
-  const handleEnqueue = () => {
-    const req = generateRequest()
+  const handleEnqueue = async () => {
+    const req = await generateRequest()
     queueRef.current.enqueue(req)
     setQueueArray(queueRef.current.toArray())
   }
@@ -177,6 +188,10 @@ export default function BidRequestQueue() {
                   </div>
                   <div className="text-sm font-medium truncate flex items-center gap-1">
                     <MonitorSmartphone size={14} className="text-accent" /> {req.site}
+                  </div>
+                  <div className="text-xs text-textSecondary truncate flex items-center gap-1">
+                    <User size={12} /> {req.userId}
+                    {req.location && <span className="text-textMuted">• {req.location}</span>}
                   </div>
                   <div className="flex justify-between items-end">
                     <div className="text-xs text-textMuted">Floor</div>

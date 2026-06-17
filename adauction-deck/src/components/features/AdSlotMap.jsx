@@ -1,11 +1,12 @@
 import { useState, useMemo } from "react"
 import { mockSlots } from "../../data/mockData"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/login-card-1"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Search, Plus, Trash2, MapIcon } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"
 import { useAppContext } from "../../context/AppContext"
 
 export default function AdSlotMap() {
@@ -36,6 +37,7 @@ export default function AdSlotMap() {
   const [newSite, setNewSite] = useState("")
   const [newSize, setNewSize] = useState("")
   const [newCpm, setNewCpm] = useState("")
+  const [alertMsg, setAlertMsg] = useState(null)
 
   const handleSearch = () => {
     const start = performance.now()
@@ -70,6 +72,9 @@ export default function AdSlotMap() {
     setNewSize("")
     setNewCpm("")
     
+    setAlertMsg({ title: "Slot Added", description: `Added ${newId} to Hash Map in O(1) time.` })
+    setTimeout(() => setAlertMsg(null), 3000)
+
     toast({
       title: "Slot Added",
       description: `Added ${newId} to Hash Map in O(1) time.`,
@@ -218,6 +223,12 @@ export default function AdSlotMap() {
               <CardDescription>Insert into Hash Map</CardDescription>
             </CardHeader>
             <CardContent>
+              {alertMsg && (
+                <Alert className="mb-4 bg-green/10 text-green border-green/20">
+                  <AlertTitle>{alertMsg.title}</AlertTitle>
+                  <AlertDescription>{alertMsg.description}</AlertDescription>
+                </Alert>
+              )}
               <form onSubmit={handleAddSlot} className="space-y-4">
                 <div>
                   <label className="text-xs text-textSecondary font-medium mb-1 block">Site Name</label>

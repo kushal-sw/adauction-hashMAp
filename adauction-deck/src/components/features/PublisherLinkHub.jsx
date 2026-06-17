@@ -1,12 +1,13 @@
 import { useState, useRef, useEffect } from "react"
 import { mockPublishers } from "../../data/mockData"
 import DoublyLinkedList from "../../utils/linkedList"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/login-card-1"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Share2, Plus, Search, Trash2, ArrowRightLeft, ArrowRight, Play } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"
 
 export default function PublisherLinkHub() {
   const listRef = useRef(new DoublyLinkedList())
@@ -22,6 +23,7 @@ export default function PublisherLinkHub() {
   const [newUrl, setNewUrl] = useState("")
   const [newCountry, setNewCountry] = useState("")
   const [newTraffic, setNewTraffic] = useState("")
+  const [alertMsg, setAlertMsg] = useState(null)
 
   const { toast } = useToast()
 
@@ -53,6 +55,9 @@ export default function PublisherLinkHub() {
     setNewCountry("")
     setNewTraffic("")
     
+    setAlertMsg({ title: "Node Appended", description: "O(1) insertion at the tail of the list." })
+    setTimeout(() => setAlertMsg(null), 3000)
+
     toast({ title: "Node Appended", description: "O(1) insertion at the tail of the list." })
   }
 
@@ -221,6 +226,12 @@ export default function PublisherLinkHub() {
             <CardTitle className="text-lg">Append Node</CardTitle>
           </CardHeader>
           <CardContent>
+            {alertMsg && (
+              <Alert className="mb-4 bg-green/10 text-green border-green/20">
+                <AlertTitle>{alertMsg.title}</AlertTitle>
+                <AlertDescription>{alertMsg.description}</AlertDescription>
+              </Alert>
+            )}
             <form onSubmit={handleAppend} className="grid grid-cols-2 gap-4">
               <div className="col-span-2">
                 <label className="text-xs text-textSecondary font-medium mb-1 block">Publisher Name</label>

@@ -1,9 +1,10 @@
 import { useState, useMemo } from "react"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/login-card-1"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { Users, Plus, X, Fingerprint, Zap } from "lucide-react"
+import { Users, Plus, X, Fingerprint, Zap, RefreshCw } from "lucide-react"
+import { getNextRandomUser } from "../../utils/apiCache"
 
 const DEFAULT_TARGET_TRAITS = ["tech-enthusiast", "age-25-34", "india", "mobile-user", "high-income"]
 
@@ -17,6 +18,30 @@ export default function AudienceChecker() {
   const [matchResult, setMatchResult] = useState(null)
   const [matchThreshold, setMatchThreshold] = useState(50) // percentage
   const [checkTime, setCheckTime] = useState(null)
+  const [isFetchingUser, setIsFetchingUser] = useState(false)
+
+  const handleFetchRandomUser = async () => {
+    setIsFetchingUser(true)
+    const user = await getNextRandomUser()
+    setIsFetchingUser(false)
+
+    if (user) {
+      const traits = []
+      // Map user data to traits
+      if (user.gender) traits.push(user.gender)
+      if (user.location && user.location.country) traits.push(user.location.country.toLowerCase().replace(/\s+/g, '-'))
+      if (user.dob && user.dob.age) {
+        if (user.dob.age < 25) traits.push("age-18-24")
+        else if (user.dob.age < 35) traits.push("age-25-34")
+        else if (user.dob.age < 45) traits.push("age-35-44")
+        else traits.push("age-45-plus")
+      }
+      traits.push(Math.random() > 0.5 ? "mobile-user" : "desktop-user")
+      traits.push(Math.random() > 0.5 ? "tech-enthusiast" : "sports-fan")
+      
+      setUserProfileInput(traits.join(", "))
+    }
+  }
 
   const handleAddTrait = (e) => {
     e.preventDefault()
@@ -122,9 +147,20 @@ export default function AudienceChecker() {
 
         {/* User Profile Checker */}
         <Card className="bg-surface border-border">
-          <CardHeader>
-            <CardTitle className="text-lg">Incoming User Profile (Set B)</CardTitle>
-            <CardDescription>Simulate a visitor and compute Set Intersection.</CardDescription>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <div>
+              <CardTitle className="text-lg">Incoming User Profile (Set B)</CardTitle>
+              <CardDescription>Simulate a visitor and compute Set Intersection.</CardDescription>
+            </div>
+            <Button 
+              onClick={handleFetchRandomUser} 
+              variant="outline" 
+              className="border-border hover:bg-surface text-textSecondary h-8 text-xs"
+              disabled={isFetchingUser}
+            >
+              <RefreshCw className={`w-3 h-3 mr-2 ${isFetchingUser ? 'animate-spin' : ''}`} />
+              Random API User
+            </Button>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">

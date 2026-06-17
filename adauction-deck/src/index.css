@@ -46,3 +46,10 @@
     @apply bg-background text-foreground font-sans;
   }
 }
+
+@layer utilities {
+  .bg-surface, .bg-surface2, .bg-card {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+}

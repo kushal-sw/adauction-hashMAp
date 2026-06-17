@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react"
 import { mockCampaigns } from "../../data/mockData"
 import MaxHeap from "../../utils/priorityQueue"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/login-card-1"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"

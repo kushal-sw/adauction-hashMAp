@@ -1,11 +1,12 @@
 import { useState, useMemo, useEffect, useRef } from "react"
 import ConsistentHash from "../../utils/consistentHash"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/login-card-1"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Database, Server, ServerCrash, Upload } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert"
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts"
 
 const INITIAL_SERVERS = ["Server-Alpha", "Server-Beta", "Server-Gamma"]
@@ -21,6 +22,7 @@ export default function ImageBalancer() {
   
   const [highlightedFiles, setHighlightedFiles] = useState(new Set())
   const [highlightColor, setHighlightColor] = useState("")
+  const [alertMsg, setAlertMsg] = useState(null)
   
   const { toast } = useToast()
 
@@ -54,6 +56,9 @@ export default function ImageBalancer() {
     setHighlightedFiles(moved)
     setHighlightColor("amber") // Amber for remapped due to addition
     
+    setAlertMsg({ title: "Server Added", description: `${moved.size} files remapped to new server.` })
+    setTimeout(() => setAlertMsg(null), 3000)
+
     toast({ title: "Server Added", description: `${moved.size} files remapped to new server.` })
     
     setTimeout(() => setHighlightedFiles(new Set()), 3000)
@@ -90,6 +95,10 @@ export default function ImageBalancer() {
     const server = hashRingRef.current.getServer(newFile)
     
     setNewFile("")
+    
+    setAlertMsg({ title: "File Uploaded", description: `Mapped to ${server} in O(log N).` })
+    setTimeout(() => setAlertMsg(null), 3000)
+
     toast({ title: "File Uploaded", description: `Mapped to ${server} in O(log N).` })
   }
 
@@ -198,6 +207,12 @@ export default function ImageBalancer() {
 
         {/* Right Column - Controls & File List */}
         <div className="col-span-2 flex flex-col gap-6">
+          {alertMsg && (
+            <Alert className="bg-green/10 text-green border-green/20">
+              <AlertTitle>{alertMsg.title}</AlertTitle>
+              <AlertDescription>{alertMsg.description}</AlertDescription>
+            </Alert>
+          )}
           <div className="grid grid-cols-2 gap-4">
             <Card className="bg-surface border-border">
               <CardContent className="p-4 flex gap-2">

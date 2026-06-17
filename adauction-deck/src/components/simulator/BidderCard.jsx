@@ -1,4 +1,4 @@
-import { Card, CardContent } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/login-card-1"
 import { Building2, Check, Clock, X } from "lucide-react"
 
 export default function BidderCard({ bidder, isWinner, isLoser }) {

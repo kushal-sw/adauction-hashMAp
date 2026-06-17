@@ -146,30 +146,7 @@ export default function AuctionSimulator() {
                   Waiting for bids...
                 </div>
               ) : (
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} layout="vertical" margin={{ top: 0, right: 30, left: 10, bottom: 0 }}>
-                    <XAxis type="number" stroke="#475569" fontSize={10} tickLine={false} axisLine={false} tickFormatter={(val) => `$${val}`} />
-                    <YAxis dataKey="bidderName" type="category" stroke="#94A3B8" fontSize={11} tickLine={false} axisLine={false} width={70} />
-                    <Tooltip 
-                      cursor={{ fill: '#1A1A26' }}
-                      contentStyle={{ backgroundColor: '#12121A', borderColor: '#2A2A3D', borderRadius: '8px' }}
-                      itemStyle={{ fontWeight: 'bold' }}
-                      formatter={(val) => [`$${val.toFixed(2)}`, 'Bid Amount']}
-                    />
-                    {/* If complete, show the floor price */}
-                    {state.selectedSlot && (
-                      <ReferenceLine x={state.selectedSlot.cpm} stroke="#EF4444" strokeDasharray="3 3" label={{ position: 'top', value: 'Floor', fill: '#EF4444', fontSize: 10 }} />
-                    )}
-                    <Bar dataKey="amount" radius={[0, 4, 4, 0]} barSize={20}>
-                      {chartData.map((entry, index) => (
-                        <Cell 
-                          key={`cell-${index}`} 
-                          fill={isComplete && index === 0 ? "#22C55E" : entry.color} 
-                        />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
+                <PriorityQueueChart chartData={chartData} isComplete={isComplete} selectedSlot={state.selectedSlot} />
               )}
             </CardContent>
           </Card>
@@ -192,3 +169,29 @@ export default function AuctionSimulator() {
     </div>
   )
 }
+
+const PriorityQueueChart = ({ chartData, isComplete, selectedSlot }) => (
+  <ResponsiveContainer width="100%" height="100%">
+    <BarChart data={chartData} layout="vertical" margin={{ top: 0, right: 30, left: 10, bottom: 0 }}>
+      <XAxis type="number" stroke="#475569" fontSize={10} tickLine={false} axisLine={false} tickFormatter={(val) => `$${val}`} />
+      <YAxis dataKey="bidderName" type="category" stroke="#94A3B8" fontSize={11} tickLine={false} axisLine={false} width={70} />
+      <Tooltip 
+        cursor={{ fill: '#F1F5F9' }}
+        contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: '8px', color: '#0F172A' }}
+        itemStyle={{ fontWeight: 'bold' }}
+        formatter={(val) => [`$${val.toFixed(2)}`, 'Bid Amount']}
+      />
+      {selectedSlot && (
+        <ReferenceLine x={selectedSlot.cpm} stroke="#EF4444" strokeDasharray="3 3" label={{ position: 'top', value: 'Floor', fill: '#EF4444', fontSize: 10 }} />
+      )}
+      <Bar dataKey="amount" radius={[0, 4, 4, 0]} barSize={20}>
+        {chartData.map((entry, index) => (
+          <Cell 
+            key={`cell-${index}`} 
+            fill={isComplete && index === 0 ? "#22C55E" : entry.color} 
+          />
+        ))}
+      </Bar>
+    </BarChart>
+  </ResponsiveContainer>
+)

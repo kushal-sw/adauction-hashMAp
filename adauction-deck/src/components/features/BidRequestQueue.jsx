@@ -162,49 +162,8 @@ export default function BidRequestQueue() {
         
         <CardContent>
           {/* Queue Visualization */}
-          <div className="my-8 relative h-40 border-y-2 border-dashed border-border/50 bg-brand-background/30 flex items-center px-4 overflow-hidden">
-            
-            <div className="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-surface to-transparent z-10 flex items-center justify-start px-2 border-r-2 border-red/50">
-              <div className="text-[10px] font-bold text-red uppercase transform -rotate-90 origin-center whitespace-nowrap">Process (Front)</div>
-            </div>
+          <QueueVisualizer queueArray={queueArray} />
 
-            <div className="flex gap-3 ml-12 items-center transition-all duration-500 ease-in-out">
-              {queueArray.length === 0 && (
-                <div className="text-textMuted italic flex w-full h-full items-center pl-8">
-                  Queue is empty. Waiting for requests...
-                </div>
-              )}
-              {queueArray.map((req, i) => (
-                <div 
-                  key={req.id}
-                  className={`
-                    flex-shrink-0 w-48 h-28 bg-surface2 border rounded-lg p-3 flex flex-col justify-between
-                    ${i === 0 ? "border-amber shadow-[0_0_15px_rgba(245,158,11,0.2)]" : "border-border"}
-                  `}
-                >
-                  <div className="flex justify-between items-start">
-                    <Badge variant="outline" className="bg-surface text-textPrimary text-[10px] py-0 px-1">{req.id}</Badge>
-                    <span className="text-[10px] text-textMuted">{req.timeFormatted}</span>
-                  </div>
-                  <div className="text-sm font-medium truncate flex items-center gap-1">
-                    <MonitorSmartphone size={14} className="text-accent" /> {req.site}
-                  </div>
-                  <div className="text-xs text-textSecondary truncate flex items-center gap-1">
-                    <User size={12} /> {req.userId}
-                    {req.location && <span className="text-textMuted">• {req.location}</span>}
-                  </div>
-                  <div className="flex justify-between items-end">
-                    <div className="text-xs text-textMuted">Floor</div>
-                    <div className="font-mono text-sm text-green">${req.bidFloor}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-surface to-transparent z-10 flex items-center justify-end px-2 border-l-2 border-green/50">
-              <div className="text-[10px] font-bold text-green uppercase transform -rotate-90 origin-center whitespace-nowrap">Ingest (Back)</div>
-            </div>
-          </div>
 
           <div className="mt-8">
             <h3 className="text-sm font-semibold mb-4 text-textSecondary uppercase tracking-wider">Recently Processed Log</h3>
@@ -244,3 +203,40 @@ export default function BidRequestQueue() {
     </div>
   )
 }
+
+const QueueVisualizer = ({ queueArray }) => (
+  <div className="my-8 relative h-40 border-y-2 border-dashed border-border/50 bg-brand-background/30 flex items-center px-4 overflow-hidden">
+    <div className="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-surface to-transparent z-10 flex items-center justify-start px-2 border-r-2 border-red/50">
+      <div className="text-[10px] font-bold text-red uppercase transform -rotate-90 origin-center whitespace-nowrap">Process (Front)</div>
+    </div>
+    <div className="flex gap-3 ml-12 items-center transition-all duration-500 ease-in-out">
+      {queueArray.length === 0 && (
+        <div className="text-textMuted italic flex w-full h-full items-center pl-8">
+          Queue is empty. Waiting for requests...
+        </div>
+      )}
+      {queueArray.map((req, i) => (
+        <div key={req.id} className={`flex-shrink-0 w-48 h-28 bg-surface2 border rounded-lg p-3 flex flex-col justify-between ${i === 0 ? "border-amber shadow-[0_0_15px_rgba(245,158,11,0.2)]" : "border-border"}`}>
+          <div className="flex justify-between items-start">
+            <Badge variant="outline" className="bg-surface text-textPrimary text-[10px] py-0 px-1">{req.id}</Badge>
+            <span className="text-[10px] text-textMuted">{req.timeFormatted}</span>
+          </div>
+          <div className="text-sm font-medium truncate flex items-center gap-1">
+            <MonitorSmartphone size={14} className="text-accent" /> {req.site}
+          </div>
+          <div className="text-xs text-textSecondary truncate flex items-center gap-1">
+            <User size={12} /> {req.userId}
+            {req.location && <span className="text-textMuted">• {req.location}</span>}
+          </div>
+          <div className="flex justify-between items-end">
+            <div className="text-xs text-textMuted">Floor</div>
+            <div className="font-mono text-sm text-green">${req.bidFloor}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+    <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-surface to-transparent z-10 flex items-center justify-end px-2 border-l-2 border-green/50">
+      <div className="text-[10px] font-bold text-green uppercase transform -rotate-90 origin-center whitespace-nowrap">Ingest (Back)</div>
+    </div>
+  </div>
+)

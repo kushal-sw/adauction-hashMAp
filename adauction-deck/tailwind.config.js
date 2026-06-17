@@ -52,17 +52,17 @@ export default {
           '5': 'var(--chart-5)'
         },
         brand: {
-          background: "#0A0A0F",
+          background: "#F8F9FA",
         },
-        surface: "rgba(18, 18, 26, 0.95)",
-        surface2: "rgba(26, 26, 38, 0.95)",
-        accent: "#818CF8", // slightly brighter accent
-        accentDim: "#6366F1",
-        green: "#4ADE80",
-        red: "#F87171",
-        amber: "#FBBF24",
-        textPrimary: "#FFFFFF",
-        textSecondary: "#E2E8F0",
+        surface: "#FFFFFF",
+        surface2: "#F1F5F9",
+        accent: "#312E81", // Deep indigo reference
+        accentDim: "#4338CA",
+        green: "#10B981",
+        red: "#EF4444",
+        amber: "#F59E0B",
+        textPrimary: "#0F172A",
+        textSecondary: "#475569",
         textMuted: "#94A3B8",
       },
       borderRadius: {

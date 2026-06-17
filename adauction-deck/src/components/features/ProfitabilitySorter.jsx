@@ -152,9 +152,9 @@ export default function ProfitabilitySorter() {
                     <XAxis dataKey="name" stroke="#475569" fontSize={12} tickLine={false} axisLine={false} />
                     <YAxis stroke="#475569" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(val) => `$${val}`} />
                     <Tooltip 
-                      cursor={{ fill: '#1A1A26' }}
-                      contentStyle={{ backgroundColor: '#12121A', borderColor: '#2A2A3D', borderRadius: '8px' }}
-                      itemStyle={{ color: '#6366F1', fontWeight: 'bold' }}
+                      cursor={{ fill: '#F1F5F9' }}
+                      contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: '8px', color: '#0F172A' }}
+                      itemStyle={{ color: '#312E81', fontWeight: 'bold' }}
                       formatter={(val) => [`$${val.toFixed(2)}`, 'RPM']}
                     />
                     <Bar dataKey="rpm" radius={[4, 4, 0, 0]}>

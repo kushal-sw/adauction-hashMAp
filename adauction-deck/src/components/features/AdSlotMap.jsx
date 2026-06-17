@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { mockSlots } from "../../data/mockData"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/login-card-1"
 import { Badge } from "@/components/ui/badge"
@@ -21,12 +21,12 @@ export default function AdSlotMap() {
 
   // Sync back to context when map changes locally (for simple demo purposes)
   // In a robust app, context would be the source of truth, but we want to show O(1) map ops here.
-  useMemo(() => {
-    // If context changed from outside (e.g. simulator), update our local map
+  useEffect(() => {
     const newMap = new Map()
     globalSlots.forEach(s => newMap.set(s.id, s))
     setSlotMap(newMap)
   }, [globalSlots])
+
   const [searchQuery, setSearchQuery] = useState("")
   const [searchResult, setSearchResult] = useState(null)
   const [lookupTime, setLookupTime] = useState(null)

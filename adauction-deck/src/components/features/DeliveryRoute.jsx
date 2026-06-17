@@ -89,19 +89,21 @@ export default function DeliveryRoute() {
       latencyMultiplier = 3
     } else if (type === "REAL") {
       try {
-        const res = await fetch('https://ipwhois.app/json/')
+        const res = await fetch('https://get.geojs.io/v1/ip/geo.json')
         const data = await res.json()
         if (data && data.city) {
           city = data.city
-          country_code = data.country_code
-          latencyMultiplier = data.country_code !== 'IN' ? 5 : 1
+          country_code = data.country
+          latencyMultiplier = data.country !== 'IN' ? 5 : 1
         } else {
           throw new Error("Invalid API data")
         }
       } catch (err) {
         console.error(err);
-        toast({ variant: "destructive", title: "Error", description: "Failed to fetch real location. You might be ad-blocked or rate-limited." })
-        return
+        toast({ variant: "default", title: "API Blocked", description: "Failed to fetch real IP location. Simulating location (Tokyo, JP)." })
+        city = "Tokyo"
+        country_code = "JP"
+        latencyMultiplier = 5
       }
     }
 
@@ -252,6 +254,30 @@ export default function DeliveryRoute() {
     
     setGraphData(newGraph)
     setEdges(createEdgesFromGraph(newGraph))
+    
+    setNodes((prevNodes) => {
+      let newNodes = [...prevNodes]
+      const nodeAExists = prevNodes.some(n => n.id === nodeA)
+      const nodeBExists = prevNodes.some(n => n.id === nodeB)
+      
+      if (!nodeAExists) {
+        newNodes.push({
+          id: nodeA,
+          position: { x: 300 + Math.random() * 100, y: 150 + Math.random() * 100 },
+          data: { label: nodeA },
+          style: { backgroundColor: '#1A1A26', color: '#fff', border: '1px solid #2A2A3D', borderRadius: '8px', padding: '10px' }
+        })
+      }
+      if (!nodeBExists && nodeA !== nodeB) {
+        newNodes.push({
+          id: nodeB,
+          position: { x: 300 + Math.random() * 100, y: 150 + Math.random() * 100 },
+          data: { label: nodeB },
+          style: { backgroundColor: '#1A1A26', color: '#fff', border: '1px solid #2A2A3D', borderRadius: '8px', padding: '10px' }
+        })
+      }
+      return newNodes
+    })
     
     setNodeA("")
     setNodeB("")

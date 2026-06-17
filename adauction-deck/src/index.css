@@ -6,35 +6,35 @@
 
 @layer base {
   :root {
-    --background: 240 20% 5%;
-    --foreground: 210 40% 98%;
+    --background: 210 20% 98%; /* #f8f9fa-ish */
+    --foreground: 222 47% 11%;
     
-    --card: 240 18% 8%;
-    --card-foreground: 210 40% 98%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
 
-    --popover: 240 18% 8%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
 
-    --primary: 239 84% 67%;
+    --primary: 252 87% 23%; /* Deep Indigo matching reference */
     --primary-foreground: 210 40% 98%;
 
-    --secondary: 240 19% 13%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222 47% 11%;
 
-    --muted: 240 19% 13%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
 
-    --accent: 239 84% 67%;
+    --accent: 252 87% 23%;
     --accent-foreground: 210 40% 98%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 240 18% 20%;
-    --input: 240 18% 20%;
-    --ring: 239 84% 67%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 252 87% 23%;
 
-    --radius: 0.5rem;
+    --radius: 1rem; /* rounded-2xl style */
   }
 }
 

@@ -1,8 +1,15 @@
 import { useAppContext } from "../../context/AppContext"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/login-card-1"
 import { Badge } from "@/components/ui/badge"
-import { MapIcon, History, ListOrdered, Share2, TrendingUp, Gavel, HandCoins, Activity } from "lucide-react"
+import { MapIcon, History, ListOrdered, Share2, TrendingUp, Gavel, HandCoins } from "lucide-react"
 
+const MODULES = [
+  { n: "Ad Slot Map", icon: MapIcon, dsa: "Hash Map" },
+  { n: "Spending History", icon: History, dsa: "Stack" },
+  { n: "Bid Queue", icon: ListOrdered, dsa: "Queue" },
+  { n: "Profit Sorter", icon: TrendingUp, dsa: "Heap Sort" },
+  { n: "Publisher Hub", icon: Share2, dsa: "Linked List" }
+]
 export default function Dashboard() {
   const { globalSlots, globalBudget, auctionCount, lastWinner, globalStackArray } = useAppContext()
 
@@ -11,11 +18,13 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold flex items-center gap-2">
-          <Activity className="text-accent" /> System Dashboard
-        </h1>
-        <p className="text-textSecondary mt-1">Real-time overview of the AdTech Exchange Data Structures.</p>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 className="text-3xl font-bold flex items-center gap-3 text-textPrimary">
+            <div className="w-3 h-3 bg-accent rounded-[2px]" /> System Dashboard
+          </h1>
+          <p className="text-textSecondary mt-1">Real-time overview of the AdTech Exchange Data Structures.</p>
+        </div>
       </div>
 
       {/* Top Stats Row */}
@@ -105,13 +114,7 @@ export default function Dashboard() {
             <CardTitle className="text-lg">Project Modules</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            {[
-              { n: "Ad Slot Map", icon: MapIcon, dsa: "Hash Map" },
-              { n: "Spending History", icon: History, dsa: "Stack" },
-              { n: "Bid Queue", icon: ListOrdered, dsa: "Queue" },
-              { n: "Profit Sorter", icon: TrendingUp, dsa: "Heap Sort" },
-              { n: "Publisher Hub", icon: Share2, dsa: "Linked List" }
-            ].map(mod => (
+            {MODULES.map(mod => (
               <div key={mod.n} className="flex justify-between items-center p-2 text-sm border-b border-border/50 last:border-0">
                 <div className="flex items-center gap-2">
                   <mod.icon size={14} className="text-textMuted" /> {mod.n}

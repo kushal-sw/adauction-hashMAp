@@ -15,28 +15,12 @@ import PublisherLinkHub from "./components/features/PublisherLinkHub"
 import DeliveryRoute from "./components/features/DeliveryRoute"
 import ImageBalancer from "./components/features/ImageBalancer"
 import AuctionSimulator from "./components/simulator/AuctionSimulator"
-import LineWaves from "./component/LineWaves"
+
 
 function App() {
   return (
     <AppProvider>
-      <div className="fixed inset-0 -z-10 bg-black pointer-events-none">
-        <LineWaves
-          color1="#ffffff"
-          color2="#ffffff"
-          color3="#ffffff"
-          speed={0.05}
-          innerLineCount={32}
-          outerLineCount={36}
-          warpIntensity={1}
-          rotation={-45}
-          edgeFadeWidth={0}
-          colorCycleSpeed={1}
-          brightness={0.12}
-          enableMouseInteraction={true}
-          mouseInfluence={0.1}
-        />
-      </div>
+
       <Router>
         <Layout>
           <Routes>

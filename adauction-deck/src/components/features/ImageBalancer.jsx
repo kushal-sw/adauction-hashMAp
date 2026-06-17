@@ -189,8 +189,8 @@ export default function ImageBalancer() {
                     <XAxis dataKey="server" hide />
                     <YAxis stroke="#475569" fontSize={10} tickLine={false} axisLine={false} />
                     <Tooltip 
-                      cursor={{ fill: '#1A1A26' }}
-                      contentStyle={{ backgroundColor: '#12121A', borderColor: '#2A2A3D', borderRadius: '8px' }}
+                      cursor={{ fill: '#F1F5F9' }}
+                      contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: '8px', color: '#0F172A' }}
                       itemStyle={{ fontWeight: 'bold' }}
                     />
                     <Bar dataKey="files" radius={[4, 4, 0, 0]}>
